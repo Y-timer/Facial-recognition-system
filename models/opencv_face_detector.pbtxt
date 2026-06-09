@@ -1,0 +1,122 @@
+# OpenCV SSD Face Detector - TensorFlow Graph
+node {
+  name: "data"
+  op: "Placeholder"
+  attr {
+    key: "dtype"
+    value { type: DT_FLOAT }
+  }
+  attr {
+    key: "shape"
+    value { shape { dim { size: -1 } dim { size: 300 } dim { size: 300 } dim { size: 3 } } }
+  }
+}
+node {
+  name: "ToFloat"
+  op: "Cast"
+  input: "data"
+  attr {
+    key: "DstT"
+    value { type: DT_FLOAT }
+  }
+}
+node {
+  name: "Preprocessor/sub"
+  op: "Sub"
+  input: "ToFloat"
+  input: "Preprocessor/sub/y"
+  attr {
+    key: "T"
+    value { type: DT_FLOAT }
+  }
+}
+node {
+  name: "Preprocessor/sub/y"
+  op: "Const"
+  attr {
+    key: "dtype"
+    value { type: DT_FLOAT }
+  }
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_FLOAT
+        tensor_shape { dim { size: 3 } }
+        float_val: 104.0
+        float_val: 177.0
+        float_val: 123.0
+      }
+    }
+  }
+}
+node {
+  name: "Preprocessor/mul"
+  op: "Mul"
+  input: "Preprocessor/sub"
+  input: "Preprocessor/mul/y"
+  attr {
+    key: "T"
+    value { type: DT_FLOAT }
+  }
+}
+node {
+  name: "Preprocessor/mul/y"
+  op: "Const"
+  attr {
+    key: "dtype"
+    value { type: DT_FLOAT }
+  }
+  attr {
+    key: "value"
+    value {
+      tensor {
+        dtype: DT_FLOAT
+        tensor_shape { dim { size: 1 } }
+        float_val: 0.007843137718737125
+      }
+    }
+  }
+}
+node {
+  name: "FeatureExtractor/MobilenetV2/Conv/Conv2D"
+  op: "Conv2D"
+  input: "Preprocessor/mul"
+  input: "FeatureExtractor/MobilenetV2/Conv/weights"
+  attr { key: "T" value { type: DT_FLOAT } }
+  attr { key: "data_format" value { s: "NHWC" } }
+  attr { key: "dilations" value { list { i: 1 i: 1 i: 1 i: 1 } } }
+  attr { key: "padding" value { s: "SAME" } }
+  attr { key: "strides" value { list { i: 1 i: 2 i: 2 i: 1 } } }
+}
+node {
+  name: "FeatureExtractor/MobilenetV2/Conv/weights"
+  op: "Const"
+  attr { key: "dtype" value { type: DT_FLOAT } }
+  attr { key: "value" value { tensor { dtype: DT_FLOAT tensor_shape { } } } }
+}
+node {
+  name: "Cast"
+  op: "Cast"
+  input: "FeatureExtractor/MobilenetV2/Conv/Conv2D"
+  attr { key: "DstT" value { type: DT_FLOAT } }
+}
+node {
+  name: "Postprocessor/Cast_1"
+  op: "Cast"
+  input: "detection_boxes"
+  attr { key: "DstT" value { type: DT_FLOAT } }
+}
+node {
+  name: "Postprocessor/Cast_2"
+  op: "Cast"
+  input: "detection_scores"
+  attr { key: "DstT" value { type: DT_FLOAT } }
+}
+node {
+  name: "detection_out"
+  op: "Identity"
+  input: "Postprocessor/Cast_1"
+  input: "Postprocessor/Cast_2"
+  input: "num_detections"
+}

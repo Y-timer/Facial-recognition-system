@@ -1,0 +1,6 @@
+opencv-python>=4.8.0
+numpy>=1.24.0
+pyaudio>=0.2.11
+pycaw>=20230407
+comtypes>=1.2.0
+gdown>=5.0.0
